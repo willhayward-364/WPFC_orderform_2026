@@ -101,13 +101,30 @@
     };
 
     // =========================================================================
-    // 2. COLOUR-MATCHED GARMENT THUMBNAILS (Self-contained inline SVGs)
+    // 2. GARMENT THUMBNAILS (Stock photos or self-contained inline SVGs)
     // =========================================================================
     function getCrestSVG(x = 57, y = 26, scale = 1) {
       return `<image href="IMG_4899.png" x="${x}" y="${y}" width="${12 * scale}" height="${14 * scale}" preserveAspectRatio="xMidYMid meet" />`;
     }
 
+    const STOCK_PHOTO_SKUS = new Set([
+      'AV-1725PI-657', 'AV-2024FC-010', 'AV-3014TK-657',
+      'AV-1426EP-463', 'AV-2024-FC-412', 'AV-3014TK-412',
+      'AV-1925ID-700', 'AV-2225-PI-700', 'AV-3225-PI-700',
+      'AV-1925PI-550', 'AV-2225PI-550', 'AV-3225PI-550',
+      'AV-4626EP-657', 'AV-7625-EP-010', 'AV7024EV-010',
+      'AV-4826EP-010', 'BC450', 'BC479'
+    ]);
+
     function getKitThumbnailHTML(sku, name, sizeClass = 'w-16 h-16') {
+      if (STOCK_PHOTO_SKUS.has(sku)) {
+        return `
+          <div title="${escapeHtml(name)}" class="${sizeClass} rounded-xl border border-slate-700/90 bg-slate-950 p-1.5 flex items-center justify-center flex-shrink-0 shadow-inner">
+            <img src="${sku}.jpg" alt="${escapeHtml(name)}" class="w-full h-full object-contain" />
+          </div>
+        `;
+      }
+
       let svgInner = '';
       const clipUid = 'clip_' + sku.replace(/[^a-zA-Z0-9]/g, '') + '_' + Math.random().toString(36).slice(2, 6);
 
