@@ -104,11 +104,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         static_files = {"/": ROOT / "index.html", "/index.html": ROOT / "index.html", "/IMG_4899.png": ROOT / "IMG_4899.png"}
+        static_files.update({f"/{path.name}": path for path in ROOT.glob("*.jpg") if path.is_file()})
         if self.path in static_files:
             path = static_files[self.path]
             body = path.read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", "image/png" if path.suffix == ".png" else "text/html; charset=utf-8")
+            content_type = {".png": "image/png", ".jpg": "image/jpeg"}.get(path.suffix, "text/html; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)

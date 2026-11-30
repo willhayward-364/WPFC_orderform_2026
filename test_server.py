@@ -48,6 +48,20 @@ class SharedOrdersTest(unittest.TestCase):
         self.assertEqual(status, 200)
         return cookie.split(";")[0]
 
+    def test_product_photos_are_public_static_files(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.httpd.server_port)
+        for path in server.ROOT.glob("*.jpg"):
+            with self.subTest(path=path.name):
+                conn.request("GET", "/" + path.name)
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.getheader("Content-Type"), "image/jpeg")
+                self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+                self.assertEqual(response.read(), path.read_bytes())
+        conn.close()
+        self.assertEqual(self.request("GET", "/server.py")[0], 401)
+        self.assertEqual(self.request("GET", "/../server.py")[0], 401)
+
     def test_shared_history_conflicts_and_deletion(self):
         alice, bob = self.login("Alice"), self.login("Bob")
         order = {
