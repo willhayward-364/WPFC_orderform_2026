@@ -90,9 +90,9 @@ hand-written documentation.
 ## Recent changes on main
 
 <!-- recent-changes:start -->
+- `056720e` Merge pull request \#30 from willhayward\-364/copilot/willhayward\-364\-tap\-hold\-enlarge\-images
 - `5dfe138` Merge pull request \#32 from willhayward\-364/copilot/remove\-team\-id\-pro\-jersey
 - `4dd2e3f` Merge pull request \#26 from willhayward\-364/copilot/willhayward\-364\-replace\-thumbnails
 - `4f02786` Add files via upload
 - `6059ffa` Merge pull request \#25 from willhayward\-364/copilot/remove\-av\-1824ev\-657
-- `f1ccaca` Merge pull request \#22 from willhayward\-364/copilot/create\-database\-for\-audit\-history
 <!-- recent-changes:end -->
