@@ -25,6 +25,8 @@ provide official login or shared storage.
 
 1. Enter the coach name and team or age group.
 2. Select kit items, sizes and quantities, then add any squad numbers or initials.
+   Tap or press and hold a kit thumbnail to view a larger image; use **Close
+   image** to return to the order.
 3. Review the order and share it with the club. The portal can download a
    printable HTML order sheet or an Excel-compatible CSV. If the device cannot
    share the HTML file directly, attach the downloaded file to the opened email.
