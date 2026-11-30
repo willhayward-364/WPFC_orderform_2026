@@ -33,6 +33,38 @@
     .animate-fade-in {
       animation: fadeIn 0.18s ease-out forwards;
     }
+    .kit-thumbnail {
+      cursor: zoom-in;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .image-preview {
+      box-sizing: border-box;
+      width: min(90vw, 32rem);
+      max-height: 90vh;
+      padding: 1rem;
+      border: 1px solid #475569;
+      border-radius: 1rem;
+      background: #0f172a;
+      color: #f1f5f9;
+      text-align: center;
+    }
+    .image-preview::backdrop { background: rgba(0, 0, 0, 0.85); }
+    .image-preview img, .image-preview svg {
+      display: block;
+      width: 100%;
+      height: min(65vh, 26rem);
+      object-fit: contain;
+    }
+    .image-preview button {
+      margin-top: 1rem;
+      padding: 0.75rem 1.5rem;
+      border: 1px solid #64748b;
+      border-radius: 0.75rem;
+      background: #1e293b;
+      color: white;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col pb-24">
@@ -56,6 +88,12 @@
 
   <!-- PRODUCT SIZE & QUANTITY SELECTION MODAL -->
   <div id="app-modal" class="hidden"></div>
+
+  <dialog id="image-preview" class="image-preview" aria-labelledby="image-preview-name">
+    <div id="image-preview-content"></div>
+    <p id="image-preview-name"></p>
+    <button type="button" onclick="document.getElementById('image-preview').close()">Close image</button>
+  </dialog>
 
   <!-- STICKY BOTTOM FLOATING FOOTER BAR (STEP 2) -->
   <div id="app-footer" class="hidden"></div>
@@ -119,9 +157,9 @@
     function getKitThumbnailHTML(sku, name, sizeClass = 'w-16 h-16') {
       if (STOCK_PHOTO_SKUS.has(sku)) {
         return `
-          <div title="${escapeHtml(name)}" class="${sizeClass} rounded-xl border border-slate-700/90 bg-slate-950 p-1.5 flex items-center justify-center flex-shrink-0 shadow-inner">
-            <img src="${sku}.jpg" alt="${escapeHtml(name)}" class="w-full h-full object-contain" />
-          </div>
+          <button type="button" title="View larger image" aria-label="View larger image of ${escapeHtml(name)}" data-image-name="${escapeHtml(name)}" class="kit-thumbnail ${sizeClass} rounded-xl border border-slate-700/90 bg-slate-950 p-1.5 flex items-center justify-center flex-shrink-0 shadow-inner">
+            <img src="${sku}.jpg" alt="${escapeHtml(name)}" class="w-full h-full object-contain" draggable="false" />
+          </button>
         `;
       }
 
@@ -359,11 +397,63 @@
       }
 
       return `
-        <div title="${escapeHtml(name)}" class="${sizeClass} rounded-xl border border-slate-700/90 bg-slate-950 p-1.5 flex items-center justify-center flex-shrink-0 shadow-inner">
+        <button type="button" title="View larger image" aria-label="View larger image of ${escapeHtml(name)}" data-image-name="${escapeHtml(name)}" class="kit-thumbnail ${sizeClass} rounded-xl border border-slate-700/90 bg-slate-950 p-1.5 flex items-center justify-center flex-shrink-0 shadow-inner">
           <svg viewBox="0 0 100 100" class="w-full h-full">${svgInner}</svg>
-        </div>
+        </button>
       `;
     }
+
+    const imagePreview = document.getElementById('image-preview');
+    let imageHold = null;
+
+    function cancelImageHold() {
+      if (imageHold) clearTimeout(imageHold.timer);
+      imageHold = null;
+    }
+
+    function openImagePreview(thumbnail) {
+      if (imagePreview.open) return;
+      const image = thumbnail.querySelector('img, svg').cloneNode(true);
+      if (image.tagName.toLowerCase() === 'svg') {
+        image.setAttribute('role', 'img');
+        image.setAttribute('aria-label', thumbnail.dataset.imageName);
+      }
+      document.getElementById('image-preview-content').replaceChildren(image);
+      document.getElementById('image-preview-name').textContent = thumbnail.dataset.imageName;
+      imagePreview.showModal();
+    }
+
+    document.addEventListener('pointerdown', event => {
+      const thumbnail = event.target.closest('.kit-thumbnail');
+      if (!thumbnail || event.pointerType !== 'touch' || !event.isPrimary) return;
+      cancelImageHold();
+      imageHold = {
+        pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+        timer: setTimeout(() => {
+          imageHold = null;
+          if (thumbnail.isConnected) openImagePreview(thumbnail);
+        }, 500)
+      };
+    });
+    document.addEventListener('pointermove', event => {
+      if (imageHold && event.pointerId === imageHold.pointerId &&
+          Math.hypot(event.clientX - imageHold.x, event.clientY - imageHold.y) > 10) cancelImageHold();
+    });
+    document.addEventListener('pointerup', event => {
+      if (imageHold && event.pointerId === imageHold.pointerId) cancelImageHold();
+    });
+    document.addEventListener('pointercancel', event => {
+      if (imageHold && event.pointerId === imageHold.pointerId) cancelImageHold();
+    });
+    document.addEventListener('contextmenu', event => {
+      if (event.target.closest('.kit-thumbnail')) event.preventDefault();
+    });
+    document.addEventListener('click', event => {
+      const thumbnail = event.target.closest('.kit-thumbnail');
+      if (!thumbnail) return;
+      event.stopPropagation();
+      openImagePreview(thumbnail);
+    }, true);
 
     // =========================================================================
     // 3. COMPLETE WHITBURN PANTHERS FC PRODUCT CATALOG (22 ITEMS)
@@ -3317,6 +3407,8 @@
                 }).join('')}
               </div>
             </div>
+
+            <p class="text-xs text-slate-400">Tap or hold an image to view it larger.</p>
 
             <!-- SELECTED KIT SUMMARY BASKET -->
             ${state.cart.length > 0 ? `
